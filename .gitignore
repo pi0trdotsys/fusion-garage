@@ -1,0 +1,14 @@
+# Prawdziwe dane NIE trafiają do repo: dziennik auta (baza SQLite), jego kopie i raporty z samochodu
+garage.db
+*.db
+*.db-journal
+fusion-garage-*.json
+spalanie-*.csv
+pids_report.json
+
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.claude/settings.local.json

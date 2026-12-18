@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#1B1B1B" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="glow" cx="15%" cy="50%" r="38%">
+      <stop offset="0" stop-color="#3FE068" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#3FE068" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="line" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#3FE068" stop-opacity="0"/>
+      <stop offset="0.25" stop-color="#3FE068"/>
+      <stop offset="0.75" stop-color="#3FE068"/>
+      <stop offset="1" stop-color="#3FE068" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="vignette" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#0A0A0A" stop-opacity="0"/>
+      <stop offset="1" stop-color="#0A0A0A" stop-opacity="0.85"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1280" height="360" fill="#0A0A0A"/>
+  <rect width="1280" height="360" fill="url(#grid)"/>
+  <rect width="1280" height="360" fill="url(#vignette)"/>
+  <rect width="1280" height="360" fill="url(#glow)"/>
+
+  <!-- narożniki -->
+  <g stroke="#3FE068" stroke-width="2" fill="none" opacity="0.9">
+    <path d="M24 52V24H52"/>
+    <path d="M1228 24H1256V52"/>
+    <path d="M24 308V336H52"/>
+    <path d="M1228 336H1256V308"/>
+  </g>
+
+  <!-- wskaźnik: łuk 270°, podziałka, wypełnienie do ok. 60% -->
+  <g fill="none" stroke-linecap="butt">
+    <path d="M133.43 236.57A80 80 0 1 1 246.57 236.57" stroke="#2A2A2A" stroke-width="6"/>
+    <path d="M133.43 236.57A80 80 0 0 1 230 110.72" stroke="#3FE068" stroke-width="6"/>
+    <g stroke="#5E5E5E" stroke-width="2">
+      <path d="M127.8 242.2L122.1 247.9"/>
+      <path d="M102 180H94"/>
+      <path d="M127.8 117.8L122.1 112.1"/>
+      <path d="M190 92V84"/>
+      <path d="M252.2 117.8L257.9 112.1"/>
+      <path d="M278 180H286"/>
+      <path d="M252.2 242.2L257.9 247.9"/>
+    </g>
+    <path d="M190 180L221 126.3" stroke="#FDFDFD" stroke-width="3"/>
+  </g>
+  <circle cx="190" cy="180" r="6" fill="#0A0A0A" stroke="#FDFDFD" stroke-width="2"/>
+
+  <path d="M312 104V256" stroke="#2A2A2A" stroke-width="1"/>
+
+  <g font-family="Consolas, 'SFMono-Regular', Menlo, 'DejaVu Sans Mono', monospace">
+    <text x="352" y="128" font-size="15" letter-spacing="5" fill="#3FE068">OBD-II // RASPBERRY PI</text>
+    <text x="352" y="240" font-size="20" letter-spacing="3" fill="#A1A1A1">DZIENNIK AUTA <tspan fill="#3FE068">──────▸</tspan> DASHBOARD NA ŻYWO</text>
+    <text x="352" y="284" font-size="13" letter-spacing="4" fill="#5E5E5E">v0.1.0  ·  FORD FUSION 1.25 (2008)  ·  FASTAPI + SQLITE</text>
+  </g>
+  <text x="350" y="192" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="52" font-weight="700" letter-spacing="1.5" fill="#FDFDFD">Fusion Garage</text>
+
+  <!-- status -->
+  <g font-family="Consolas, Menlo, monospace" font-size="12" letter-spacing="3" fill="#5E5E5E">
+    <circle cx="1108" cy="64" r="4" fill="#7FD69B"/>
+    <text x="1122" y="68">READY</text>
+  </g>
+
+  <rect x="0" y="352" width="1280" height="2" fill="url(#line)"/>
+</svg>

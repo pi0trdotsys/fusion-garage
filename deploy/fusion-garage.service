@@ -1,0 +1,22 @@
+# sudo cp deploy/fusion-garage.service /etc/systemd/system/
+# sudo systemctl daemon-reload && sudo systemctl enable --now fusion-garage
+# Wymaga partycji /data (patrz deploy/setup-readonly.sh); na zwyklym systemie z zapisem zmien FUSION_DB na dowolna sciezke.
+# Zmien User i sciezki, jesli nie uzywasz uzytkownika "pi" i katalogu /home/pi/fusion-garage.
+[Unit]
+Description=Fusion Garage (dziennik + dashboard OBD)
+After=network.target
+# Bez zamontowanej partycji danych nie startujemy - inaczej baza trafilaby do overlayu w RAM i zniknela.
+RequiresMountsFor=/data
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/fusion-garage
+Environment=FUSION_SOURCE=obd
+Environment=FUSION_OBD_PORT=/dev/ttyUSB0
+Environment=FUSION_DB=/data/garage.db
+ExecStart=/usr/bin/python3 -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

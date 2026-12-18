@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fusion</title>
+<style>
+  :root { --g: #3fe068; --dim: #25843f; --line: #14411f; --amber: #ffb000; --red: #ff4a4a; --u: min(1vw, 1.5vh); }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; background: #000; color: var(--g); overflow: hidden;
+    font-family: "DejaVu Sans Mono", "Cascadia Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+
+  .screen { height: 100%; display: grid; grid-template-rows: 1.55fr 1fr 1fr 1fr; padding: calc(var(--u) * 1.2) calc(var(--u) * 1.6); }
+  .screen.stale { opacity: .3; }
+
+  .main { display: grid; grid-template-columns: 1fr 1.3fr; gap: calc(var(--u) * 2); align-items: center; }
+  .main .num { font-size: calc(var(--u) * 15); line-height: 1; font-weight: 700; }
+  .main .bar { height: calc(var(--u) * .8); background: var(--line); margin-top: calc(var(--u) * 1); }
+  .main .bar i { display: block; height: 100%; width: 0; background: currentColor; }
+
+  .row { display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; border-top: 1px solid var(--line); }
+  .lab { font-size: calc(var(--u) * 2.4); color: var(--dim); white-space: nowrap; }
+  .val { font-size: calc(var(--u) * 5.8); line-height: 1.15; }
+  .row .lab { margin-top: calc(var(--u) * .3); }
+
+  .warn { color: var(--amber); } .bad { color: var(--red); }
+</style>
+</head>
+<body>
+<div class="screen" id="screen">
+  <div class="main">
+    <div data-k="speed"><div class="lab">km/h</div><div class="val num">--</div></div>
+    <div data-k="rpm"><div class="lab">obr/min</div><div class="val num">----</div><div class="bar"><i></i></div></div>
+  </div>
+
+  <div class="row">
+    <div data-k="fuel_l100"><div class="val">--</div><div class="lab">l/100 km</div></div>
+    <div data-k="fuel_lph"><div class="val">--</div><div class="lab">l/h</div></div>
+    <div data-k="fuel_level"><div class="val">--</div><div class="lab">paliwo %</div></div>
+    <div data-k="stft"><div class="val">--</div><div class="lab">STFT %</div></div>
+    <div data-k="ltft"><div class="val">--</div><div class="lab">LTFT %</div></div>
+  </div>
+
+  <div class="row">
+    <div data-k="trip_km"><div class="val">--</div><div class="lab">trasa km</div></div>
+    <div data-k="trip_l"><div class="val">--</div><div class="lab">zużycie l</div></div>
+    <div data-k="trip_avg"><div class="val">--</div><div class="lab">śr. l/100</div></div>
+    <div data-k="trip_cost"><div class="val">--</div><div class="lab">koszt zł</div></div>
+    <div data-k="trip_min"><div class="val">--</div><div class="lab">czas min</div></div>
+  </div>
+
+  <div class="row">
+    <div data-k="voltage"><div class="val">--</div><div class="lab">akum. V</div></div>
+    <div data-k="voltage_min"><div class="val">--</div><div class="lab">min V</div></div>
+    <div data-k="coolant"><div class="val">--</div><div class="lab">płyn °C</div></div>
+    <div data-k="load"><div class="val">--</div><div class="lab">obc. %</div></div>
+    <div data-k="throttle"><div class="val">--</div><div class="lab">przep. %</div></div>
+  </div>
+</div>
+
+<script>
+// dec = miejsca po przecinku; level(v, d) zwraca 'warn' | 'bad' | ''
+const trim = v => Math.abs(v) > 20 ? 'bad' : Math.abs(v) > 10 ? 'warn' : '';
+const CFG = {
+  speed:       { dec: 0 },
+  rpm:         { dec: 0, bar: [0, 6000], level: v => v > 5500 ? 'bad' : v > 4500 ? 'warn' : '' },
+  fuel_l100:   { dec: 1 },
+  fuel_lph:    { dec: 1 },
+  fuel_level:  { dec: 0, level: v => v < 8 ? 'bad' : v < 15 ? 'warn' : '' },
+  stft:        { dec: 1, level: trim },
+  ltft:        { dec: 1, level: trim },
+  trip_km:     { dec: 1 },
+  trip_l:      { dec: 1 },
+  trip_avg:    { dec: 1 },
+  trip_cost:   { dec: 2 },
+  trip_min:    { dec: 0 },
+  voltage:     { dec: 1, level: (v, d) => (d.rpm || 0) > 600
+                 ? (v < 12.8 ? 'bad' : v < 13.3 ? 'warn' : '')
+                 : (v < 11.8 ? 'bad' : v < 12.3 ? 'warn' : '') },
+  voltage_min: { dec: 1, level: v => v < 9.5 ? 'warn' : '' },
+  coolant:     { dec: 0, level: v => v > 105 ? 'bad' : v > 98 ? 'warn' : '' },
+  load:        { dec: 0 },
+  throttle:    { dec: 0 },
+};
+const els = {};
+for (const k of Object.keys(CFG)) els[k] = document.querySelector(`[data-k="${k}"]`);
+const screen = document.getElementById('screen');
+
+function paint(k, d) {
+  const el = els[k], c = CFG[k], v = d[k];
+  const has = v !== null && v !== undefined;
+  el.querySelector('.val').textContent = has ? Number(v).toFixed(c.dec) : (k === 'rpm' ? '----' : '--');
+  const lvl = has && c.level ? c.level(v, d) : '';
+  el.classList.toggle('warn', lvl === 'warn');
+  el.classList.toggle('bad', lvl === 'bad');
+  if (c.bar) el.querySelector('.bar i').style.width = has ? Math.max(0, Math.min(100, (v - c.bar[0]) / (c.bar[1] - c.bar[0]) * 100)) + '%' : '0%';
+}
+
+let fails = 0;
+async function tick() {
+  try {
+    const r = await fetch('/api/live', { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    const d = await r.json();
+    for (const k of Object.keys(CFG)) paint(k, d);
+    screen.classList.remove('stale'); fails = 0;
+  } catch {
+    if (++fails > 2) screen.classList.add('stale');
+  }
+  setTimeout(tick, 500);
+}
+tick();
+</script>
+</body>
+</html>

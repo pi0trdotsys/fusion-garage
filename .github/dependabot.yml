@@ -1,0 +1,22 @@
+# Raz w tygodniu sprawdza zależności (requirements*.txt) i akcje GitHuba (.github/workflows).
+# Drobne aktualizacje (minor/patch) trafiają do jednego PR-a, większe zmiany dostają osobne.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      zaleznosci:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "chore(ci)"

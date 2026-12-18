@@ -16,7 +16,7 @@ def client():
     with db.conn() as c:
         c.execute("DELETE FROM fuel")
         c.execute("DELETE FROM service")
-    main._price.update(at=0.0, value=None)
+    main._price.update(at=None, value=None)
     main.trip.reset()
     return TestClient(main.app)
 

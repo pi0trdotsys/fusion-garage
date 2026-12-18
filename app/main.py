@@ -279,12 +279,13 @@ def reminders():
 
 
 trip = Trip()
-_price = {"at": 0.0, "value": None}
+_price = {"at": None, "value": None}  # at = kiedy ostatnio odczytano cenę (None = jeszcze nie)
 
 
 def fuel_price():
     """PLN per liter from the latest fill-up in the journal (cached for a minute)."""
-    if time.monotonic() - _price["at"] > 60:
+    # monotonic() liczy od startu systemu, więc 0.0 nie może robić za "nigdy" (tuż po starcie RPi jest < 60 s)
+    if _price["at"] is None or time.monotonic() - _price["at"] > 60:
         with db.conn() as c:
             row = c.execute("SELECT total_cost, liters FROM fuel ORDER BY date DESC, odometer DESC LIMIT 1").fetchone()
         _price["value"] = row["total_cost"] / row["liters"] if row and row["liters"] else None

@@ -1,6 +1,9 @@
 from datetime import date
 
+import pytest
 from conftest import add_fuel
+
+from app import main
 
 
 def seed(client):
@@ -105,6 +108,13 @@ def test_reminders_status(client):
     air = next(r for r in client.get("/api/reminders").json() if r["kind"] == "Filtr powietrza")
     assert air["status"] == "overdue"
     assert air["km_left"] == -11000
+
+
+def test_fuel_price_is_read_right_after_boot(client, monkeypatch):
+    """Tuż po starcie systemu monotonic() jest bliskie zeru, a cena litra i tak ma się liczyć."""
+    add_fuel(client, "2026-12-01", 101000, 35, 220)
+    monkeypatch.setattr(main.time, "monotonic", lambda: 5.0)
+    assert main.fuel_price() == pytest.approx(220 / 35)
 
 
 def test_live_data_and_trip_reset(client):

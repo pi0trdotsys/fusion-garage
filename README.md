@@ -28,10 +28,10 @@ There is no cloud and no account. Live data comes from an ELM327 adapter in the 
 
 | Dashboard | Logbook |
 |:---:|:---:|
-| <img src="docs/screenshot-dashboard.png" alt="Green on black dashboard with speed, revs, fuel use, trip and battery" width="420"> | <img src="docs/screenshot-dziennik.png" alt="Logbook with totals, service reminders, a consumption chart and a list of fill-ups" width="420"> |
+| <img src="docs/screenshot-dashboard.png" alt="Green on black dashboard with speed, revs, fuel use, trip and battery" width="420"> | <img src="docs/screenshot-logbook.png" alt="Logbook with totals, service reminders, a consumption chart and a list of fill-ups" width="420"> |
 | 480×320 screen, simulator | Totals, reminders, consumption chart and fill-ups |
 
-The data is made up. The interface is in Polish.
+The data is made up.
 
 ## Features
 
@@ -40,8 +40,9 @@ The data is made up. The interface is in Polish.
 - **Service log and reminders** for oil, air filter, spark plugs, brake fluid and the technical inspection, by distance and time.
 - **Live dashboard for a 3.5″ screen.** One shade of green, and a value turns amber or red only when it leaves the normal range.
 - **Trip computer** that starts by itself: distance, fuel, average, cost and engine time.
-- **Export to CSV** that opens correctly in Polish Excel, and a classic CSV for other programs.
+- **Export to CSV** in the format of Polish or English Excel, and a classic CSV for other programs.
 - **Backup in one file.** Export the logbook to JSON and import it again. Duplicates are skipped and nothing is deleted.
+- **In Polish and English.** The app follows your browser, and a list in the logbook switches the language at once.
 - **Made for a car.** Scripts for starting with the system, a full-screen dashboard and a read-only system that protects the SD card.
 
 ## Getting started
@@ -74,6 +75,12 @@ Set these environment variables before you start the server:
 | `FUSION_OBD_PORT` | found automatically | adapter port, for example `/dev/ttyUSB0`, `/dev/rfcomm0` or `COM5` |
 | `FUSION_DB` | `garage.db` in the project folder | path of the logbook database (SQLite) |
 
+### Language
+
+The app is in Polish in a Polish browser and in English in any other one. The list at the top of the logbook sets the language for that browser. On a screen without a keyboard, open `/dashboard?lang=pl` or `/dashboard?lang=en` once, or set `FUSION_LANG` for `deploy/kiosk.sh`. `?lang=auto` goes back to the browser's language.
+
+The names of the built-in reminders are stored in Polish, as before, and translated on the screen, so older logbooks and backups work without changes.
+
 ## In the car
 
 ```
@@ -88,7 +95,7 @@ First check what your car returns. The script only reads:
 python tools/scan_pids.py --port /dev/ttyUSB0 --dtc
 ```
 
-`--dtc` also reads stored fault codes. The result is saved to `pids_report.json`.
+`--dtc` also reads stored fault codes. The result is saved to `pids_report.json`. The messages are in the language of your system, and `--lang pl` or `--lang en` changes it.
 
 | File | What it is for |
 |---|---|
@@ -122,7 +129,7 @@ The dashboard also shows fuel level, minimum voltage, coolant temperature, engin
 
 ### CSV export
 
-`GET /api/export/consumption.csv`, or the **CSV spalania** link in the logbook. One row for each stretch between full tanks, with Polish column names:
+`GET /api/export/consumption.csv`, or the **Fuel use CSV** link in the logbook. One row for each stretch between full tanks. The address alone gives Polish column names:
 
 ```
 data;przebieg_km;dystans_km;paliwo_l;spalanie_l_100km;koszt_zl;koszt_zl_100km
@@ -130,6 +137,13 @@ data;przebieg_km;dystans_km;paliwo_l;spalanie_l_100km;koszt_zl;koszt_zl_100km
 ```
 
 By default it uses semicolons, a decimal comma and UTF-8 with BOM. Add `?excel=false` for commas and a decimal point.
+
+In English the link adds `?lang=en`, which gives English column names, commas and a decimal point:
+
+```
+date,odometer_km,distance_km,fuel_l,consumption_l_100km,cost_pln,cost_pln_100km
+2026-11-15,100500,500,30.00,6.00,190.00,38.00
+```
 
 ## Privacy
 
@@ -154,11 +168,12 @@ ruff format . && ruff check . && pytest
 fusion-garage/
 ├─ app/                 FastAPI: API, consumption and trip maths
 │  ├─ obd/source.py     data sources: simulator and ELM327 adapter
-│  └─ static/           logbook (index.html) and dashboard (dashboard.html)
+│  ├─ i18n.py           server messages in both languages
+│  └─ static/           logbook (index.html), dashboard (dashboard.html), texts (i18n.js)
 ├─ deploy/              systemd service, kiosk mode, data partition
 ├─ docs/                in-car mounting, screenshots, banner
 ├─ tools/scan_pids.py   values supported by the car
-└─ tests/               API, consumption, trip, CSV, import and export
+└─ tests/               API, consumption, trip, CSV, import and export, both languages
 ```
 
 The tests use the simulator, so they need no adapter. [CI](.github/workflows/ci.yml) runs `ruff`, runs `pytest` on Python 3.11, 3.13 and 3.14, and checks the syntax of the deploy scripts. Dependabot keeps the dependencies up to date.

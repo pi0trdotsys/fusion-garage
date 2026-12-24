@@ -3,13 +3,15 @@ import io
 import os
 import time
 from datetime import date, datetime
+from typing import Annotated, Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from . import db
+from .i18n import CSV_COLUMNS, TEXTS, SourceError, lang_of
 from .obd.source import make_source
 from .trip import Trip
 
@@ -17,6 +19,8 @@ HERE = os.path.dirname(__file__)
 app = FastAPI(title="Fusion Garage")
 db.init()
 source = make_source()
+
+AcceptLanguage = Annotated[str | None, Header()]
 
 
 class Fuel(BaseModel):
@@ -41,11 +45,11 @@ def _rows(table: str, order: str = "date DESC, odometer DESC"):
         return [dict(r) for r in c.execute(f"SELECT * FROM {table} ORDER BY {order}")]
 
 
-def _delete(table: str, item_id: int):
+def _delete(table: str, item_id: int, accept_language: str | None):
     with db.conn() as c:
         cur = c.execute(f"DELETE FROM {table} WHERE id=?", (item_id,))
         if cur.rowcount == 0:
-            raise HTTPException(404, "Nie znaleziono wpisu")
+            raise HTTPException(404, TEXTS[lang_of(accept_language)]["not_found"])
     return {"ok": True}
 
 
@@ -65,8 +69,8 @@ def add_fuel(f: Fuel):
 
 
 @app.delete("/api/fuel/{item_id}")
-def delete_fuel(item_id: int):
-    return _delete("fuel", item_id)
+def delete_fuel(item_id: int, accept_language: AcceptLanguage = None):
+    return _delete("fuel", item_id, accept_language)
 
 
 @app.get("/api/service")
@@ -85,8 +89,8 @@ def add_service(s: Service):
 
 
 @app.delete("/api/service/{item_id}")
-def delete_service(item_id: int):
-    return _delete("service", item_id)
+def delete_service(item_id: int, accept_language: AcceptLanguage = None):
+    return _delete("service", item_id, accept_language)
 
 
 class ImportData(BaseModel):
@@ -174,31 +178,30 @@ def consumption_series(fuel_rows):
     return out
 
 
-CSV_COLUMNS = ["data", "przebieg_km", "dystans_km", "paliwo_l", "spalanie_l_100km", "koszt_zl", "koszt_zl_100km"]
-
-
 @app.get("/api/export/consumption.csv")
-def export_consumption_csv(excel: bool = True):
+def export_consumption_csv(excel: bool = True, lang: Literal["pl", "en"] = "pl"):
     """Consumption per stretch between full tanks as CSV.
 
     excel=true (default): `;` separator, decimal comma, UTF-8 BOM - opens correctly in Polish Excel.
     excel=false: classic `,` separator, decimal point, no BOM.
+    lang=en: English column names; with excel=true also `,` and a decimal point, as English Excel expects.
     """
-    sep = ";" if excel else ","
+    polish_excel = excel and lang == "pl"
+    sep = ";" if polish_excel else ","
 
     def num(x):
         s = f"{x:.2f}"
-        return s.replace(".", ",") if excel else s
+        return s.replace(".", ",") if polish_excel else s
 
     buf = io.StringIO()
     w = csv.writer(buf, delimiter=sep, lineterminator="\r\n")
-    w.writerow(CSV_COLUMNS)
+    w.writerow(CSV_COLUMNS[lang])
     for s in consumption_series(_rows("fuel")):
         w.writerow(
             [s["date"], s["odometer"], s["km"], num(s["liters"]), num(s["l100"]), num(s["cost"]), num(s["cost100"])]
         )
     body = ("\ufeff" if excel else "") + buf.getvalue()
-    name = f"spalanie-{date.today().isoformat()}.csv"
+    name = f"{'spalanie' if lang == 'pl' else 'consumption'}-{date.today().isoformat()}.csv"
     return Response(
         body, media_type="text/csv; charset=utf-8", headers={"Content-Disposition": f'attachment; filename="{name}"'}
     )
@@ -295,9 +298,11 @@ def fuel_price():
 
 
 @app.get("/api/live")
-def live():
+def live(accept_language: AcceptLanguage = None):
     try:
         d = source.read()
+    except SourceError as e:
+        raise HTTPException(503, TEXTS[lang_of(accept_language)][e.key]) from e
     except Exception as e:  # adapter hiccup must not kill the dashboard
         raise HTTPException(503, str(e)) from e
     d.update(trip.update(d, fuel_price()))

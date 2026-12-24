@@ -28,10 +28,10 @@ Bez chmury i bez konta. Dane na żywo daje adapter ELM327 w gnieździe OBD-II, a
 
 | Dashboard | Dziennik |
 |:---:|:---:|
-| <img src="docs/screenshot-dashboard.png" alt="Zielony na czerni dashboard z prędkością, obrotami, spalaniem, przejazdem i akumulatorem" width="420"> | <img src="docs/screenshot-dziennik.png" alt="Dziennik z podsumowaniem, przypomnieniami serwisowymi, wykresem spalania i listą tankowań" width="420"> |
+| <img src="docs/screenshot-dashboard.pl.png" alt="Zielony na czerni dashboard z prędkością, obrotami, spalaniem, przejazdem i akumulatorem" width="420"> | <img src="docs/screenshot-dziennik.png" alt="Dziennik z podsumowaniem, przypomnieniami serwisowymi, wykresem spalania i listą tankowań" width="420"> |
 | Ekran 480×320, symulator | Podsumowanie, przypomnienia, wykres spalania i tankowania |
 
-Dane są zmyślone. Interfejs jest po polsku.
+Dane są zmyślone.
 
 ## Funkcje
 
@@ -40,8 +40,9 @@ Dane są zmyślone. Interfejs jest po polsku.
 - **Dziennik serwisu i przypomnienia** o oleju, filtrze powietrza, świecach, płynie hamulcowym i przeglądzie, według przebiegu i czasu.
 - **Dashboard na żywo na ekran 3,5″.** Jeden odcień zieleni, a bursztyn lub czerwień tylko wtedy, gdy wartość wychodzi poza normę.
 - **Komputer przejazdu,** który startuje sam: dystans, paliwo, średnia, koszt i czas pracy silnika.
-- **Eksport do CSV,** który poprawnie otwiera się w polskim Excelu, oraz klasyczny CSV dla innych programów.
+- **Eksport do CSV,** w formacie polskiego albo angielskiego Excela, oraz klasyczny CSV dla innych programów.
 - **Kopia w jednym pliku.** Eksport dziennika do JSON i import z powrotem. Duplikaty są pomijane, nic nie jest kasowane.
+- **Po polsku i po angielsku.** Aplikacja dopasowuje się do przeglądarki, a lista w dzienniku zmienia język od razu.
 - **Przygotowany do auta.** Skrypty do startu z systemem, dashboardu na pełnym ekranie i systemu tylko do odczytu, który chroni kartę SD.
 
 ## Jak zacząć
@@ -74,6 +75,12 @@ Ustaw te zmienne środowiskowe przed uruchomieniem serwera:
 | `FUSION_OBD_PORT` | wykrywany sam | port adaptera, na przykład `/dev/ttyUSB0`, `/dev/rfcomm0` lub `COM5` |
 | `FUSION_DB` | `garage.db` w katalogu projektu | ścieżka bazy dziennika (SQLite) |
 
+### Język
+
+W polskiej przeglądarce aplikacja jest po polsku, w każdej innej po angielsku. Lista na górze dziennika ustawia język dla tej przeglądarki. Na ekranie bez klawiatury otwórz raz `/dashboard?lang=pl` albo `/dashboard?lang=en` lub ustaw `FUSION_LANG` dla `deploy/kiosk.sh`. `?lang=auto` wraca do języka przeglądarki.
+
+Nazwy wbudowanych przypomnień są zapisane po polsku, tak jak dotąd, i tłumaczone dopiero na ekranie, więc starsze dzienniki i kopie działają bez zmian.
+
 ## W samochodzie
 
 ```
@@ -88,7 +95,7 @@ Najpierw sprawdź, co zwraca Twoje auto. Skrypt tylko czyta:
 python tools/scan_pids.py --port /dev/ttyUSB0 --dtc
 ```
 
-`--dtc` odczytuje też zapisane kody błędów. Wynik trafia do `pids_report.json`.
+`--dtc` odczytuje też zapisane kody błędów. Wynik trafia do `pids_report.json`. Komunikaty są w języku systemu, a `--lang pl` lub `--lang en` go zmienia.
 
 | Plik | Do czego |
 |---|---|
@@ -131,6 +138,13 @@ data;przebieg_km;dystans_km;paliwo_l;spalanie_l_100km;koszt_zl;koszt_zl_100km
 
 Domyślnie są średniki, przecinek dziesiętny i UTF-8 z BOM. Z `?excel=false` dostaniesz przecinki i kropkę dziesiętną.
 
+Po angielsku link ma dodatkowo `?lang=en`, co daje angielskie nazwy kolumn, przecinki i kropkę dziesiętną:
+
+```
+date,odometer_km,distance_km,fuel_l,consumption_l_100km,cost_pln,cost_pln_100km
+2026-11-15,100500,500,30.00,6.00,190.00,38.00
+```
+
 ## Prywatność
 
 Aplikacja niczego nie wysyła do internetu. Dziennik to plik SQLite na Twoim urządzeniu, a dane z auta i przejazd są tylko w pamięci. Aplikacja nie ma logowania, więc każdy w tej samej sieci może otworzyć i zmienić dziennik.
@@ -154,11 +168,12 @@ ruff format . && ruff check . && pytest
 fusion-garage/
 ├─ app/                 FastAPI: API, liczenie spalania i przejazdu
 │  ├─ obd/source.py     źródła danych: symulator i adapter ELM327
-│  └─ static/           dziennik (index.html) i dashboard (dashboard.html)
+│  ├─ i18n.py           komunikaty serwera w obu językach
+│  └─ static/           dziennik (index.html), dashboard (dashboard.html), teksty (i18n.js)
 ├─ deploy/              usługa systemd, tryb kiosk, partycja danych
 ├─ docs/                montaż w aucie, zrzuty ekranu, baner
 ├─ tools/scan_pids.py   wartości obsługiwane przez auto
-└─ tests/               API, spalanie, przejazd, CSV, import i eksport
+└─ tests/               API, spalanie, przejazd, CSV, import i eksport, oba języki
 ```
 
 Testy działają na symulatorze, więc nie potrzebują adaptera. [CI](.github/workflows/ci.yml) uruchamia `ruff`, `pytest` na Pythonie 3.11, 3.13 i 3.14 oraz sprawdza składnię skryptów wdrożeniowych. Zależności aktualizuje Dependabot.

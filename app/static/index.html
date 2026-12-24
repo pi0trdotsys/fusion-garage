@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fusion Garage</title>
+<script src="/static/i18n.js"></script>
 <style>
   :root { --bg:#12161c; --card:#1b212a; --fg:#e8ecf1; --mut:#8b97a7; --acc:#3aa0ff; --ok:#3ecf8e; --warn:#f5b942; --bad:#ff5d5d; }
   * { box-sizing: border-box; }
@@ -14,7 +15,7 @@
   main { max-width:960px; margin:0 auto; padding:20px; display:grid; gap:16px; }
   .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
   .tile, section { background:var(--card); border-radius:10px; padding:14px 16px; }
-  .tile .v { font-size:26px; font-weight:600; }
+  .tile .v { font-size:26px; font-weight:600; white-space:nowrap; }
   .tile .l { color:var(--mut); font-size:12px; text-transform:uppercase; letter-spacing:.05em; }
   h2 { margin:0 0 10px; font-size:15px; }
   form { display:flex; flex-wrap:wrap; gap:8px; align-items:end; margin-bottom:12px; }
@@ -26,7 +27,7 @@
   table { width:100%; border-collapse:collapse; }
   th, td { text-align:left; padding:6px 8px; border-bottom:1px solid #262e39; font-size:14px; }
   th { color:var(--mut); font-weight:500; font-size:12px; }
-  .pill { padding:2px 8px; border-radius:99px; font-size:12px; }
+  .pill { padding:2px 8px; border-radius:99px; font-size:12px; white-space:nowrap; }
   .ok { background:#12372a; color:var(--ok); } .soon { background:#3d300f; color:var(--warn); }
   .overdue { background:#411a1a; color:var(--bad); } .unknown { background:#262e39; color:var(--mut); }
   svg { width:100%; height:140px; }
@@ -34,43 +35,45 @@
   .tabs button { background:#262e39; color:var(--fg); } .tabs button.on { background:var(--acc); color:#001; }
   footer { display:flex; justify-content:center; align-items:center; gap:8px; padding:4px 20px 24px; color:var(--mut); font:12px ui-monospace,monospace; }
   footer svg { width:24px; height:18px; }
+  header select { padding:3px 6px; font-size:13px; }
 </style>
 </head>
 <body>
 <script src="/static/splash.js"></script>
 <header><h1>🚗 Fusion Garage <span style="color:var(--mut);font-weight:400">· Ford Fusion 1.25 (2008)</span></h1><span>
-  <a href="/api/export/consumption.csv" download>CSV spalania</a> ·
-  <a href="/api/export" download>Eksport</a> ·
-  <a href="#" id="importLink">Import</a><input type="file" id="importFile" accept="application/json,.json" hidden> ·
-  <a href="/dashboard">Dashboard na żywo →</a></span></header>
+  <a href="/api/export/consumption.csv" id="csvLink" download data-t="csvLink"></a> ·
+  <a href="/api/export" download data-t="exportLink"></a> ·
+  <a href="#" id="importLink" data-t="importLink"></a><input type="file" id="importFile" accept="application/json,.json" hidden> ·
+  <a href="/dashboard" data-t="dashboardLink"></a> ·
+  <select id="lang" data-t-label="language"><option value="auto" data-t="languageAuto"></option><option value="pl" lang="pl">Polski</option><option value="en" lang="en">English</option></select></span></header>
 <main>
   <div class="tiles" id="tiles"></div>
 
-  <section><h2>Przypomnienia serwisowe</h2><table id="rem"></table></section>
+  <section><h2 data-t="reminders"></h2><table id="rem"></table></section>
 
   <section>
-    <div class="tabs"><button class="on" data-tab="fuel">Tankowania</button><button data-tab="service">Serwis</button></div>
+    <div class="tabs"><button class="on" data-tab="fuel" data-t="fuelTab"></button><button data-tab="service" data-t="serviceTab"></button></div>
     <div id="tab-fuel" style="margin-top:12px">
       <form id="fuelForm">
-        <label>Data<input type="date" name="date" required></label>
-        <label>Przebieg (km)<input type="number" name="odometer" required></label>
-        <label>Litry<input type="number" step="0.01" name="liters" required></label>
-        <label>Koszt (zł)<input type="number" step="0.01" name="total_cost" required></label>
-        <label>Pełny bak<select name="full_tank"><option value="true">tak</option><option value="false">nie</option></select></label>
-        <button>Dodaj</button>
+        <label><span data-t="date"></span><input type="date" name="date" required></label>
+        <label><span data-t="odometerKm"></span><input type="number" name="odometer" required></label>
+        <label><span data-t="liters"></span><input type="number" step="0.01" name="liters" required></label>
+        <label><span data-t="costPln"></span><input type="number" step="0.01" name="total_cost" required></label>
+        <label><span data-t="fullTank"></span><select name="full_tank"><option value="true" data-t="yes"></option><option value="false" data-t="no"></option></select></label>
+        <button data-t="add"></button>
       </form>
-      <svg id="chart" viewBox="0 0 600 140" preserveAspectRatio="none"></svg>
+      <svg id="chart" role="img" data-t-label="chart" viewBox="0 0 600 140" preserveAspectRatio="none"></svg>
       <table id="fuelTable"></table>
     </div>
     <div id="tab-service" style="margin-top:12px;display:none">
       <form id="svcForm">
-        <label>Data<input type="date" name="date" required></label>
-        <label>Przebieg (km)<input type="number" name="odometer" required></label>
-        <label>Rodzaj<input type="text" name="kind" list="kinds" required></label>
+        <label><span data-t="date"></span><input type="date" name="date" required></label>
+        <label><span data-t="odometerKm"></span><input type="number" name="odometer" required></label>
+        <label><span data-t="kind"></span><input type="text" name="kind" list="kinds" required></label>
         <datalist id="kinds"></datalist>
-        <label>Koszt (zł)<input type="number" step="0.01" name="cost" value="0"></label>
-        <label>Notatka<input type="text" name="note"></label>
-        <button>Dodaj</button>
+        <label><span data-t="costPln"></span><input type="number" step="0.01" name="cost" value="0"></label>
+        <label><span data-t="note"></span><input type="text" name="note"></label>
+        <button data-t="add"></button>
       </form>
       <table id="svcTable"></table>
     </div>
@@ -79,9 +82,15 @@
 <footer><svg aria-hidden="true"><use href="/static/studio.svg#mark"/></svg>NullPointer Studio</footer>
 <script>
 const $ = s => document.querySelector(s);
-const api = async (url, opts) => { const r = await fetch(url, opts); if (!r.ok) throw new Error(await r.text()); return r.json(); };
+const t = I18N.t, fmt = I18N.num, kind = I18N.kindLabel;
+const api = async (url, opts = {}) => {
+  const r = await fetch(url, { ...opts, headers: { ...opts.headers, 'Accept-Language': I18N.lang } });
+  if (r.ok) return r.json();
+  const { detail } = await r.json().catch(() => ({}));
+  throw Object.assign(new Error(typeof detail === 'string' ? detail : `HTTP ${r.status}`), { status: r.status });
+};
 const post = (url, body) => api(url, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) });
-const fmt = (n, d=1) => n == null ? '—' : Number(n).toLocaleString('pl-PL', {maximumFractionDigits:d});
+const fail = err => alert(err.status === 422 ? t('badValues') : t('requestFailed', { error: err.message }));
 const today = new Date().toISOString().slice(0,10);
 document.querySelectorAll('input[type=date]').forEach(i => i.value = today);
 
@@ -94,50 +103,60 @@ function formData(f) {
   const o = Object.fromEntries(new FormData(f));
   for (const k of ['odometer']) if (k in o) o[k] = parseInt(o[k]);
   for (const k of ['liters','total_cost','cost']) if (k in o) o[k] = parseFloat(o[k]);
+  if ('kind' in o) o.kind = I18N.kindStored(o.kind);
   if ('full_tank' in o) o.full_tank = o.full_tank === 'true';
   return o;
 }
-$('#fuelForm').onsubmit = async e => { e.preventDefault(); await post('/api/fuel', formData(e.target)).catch(alert); load(); };
-$('#svcForm').onsubmit = async e => { e.preventDefault(); await post('/api/service', formData(e.target)).catch(alert); load(); };
+$('#fuelForm').onsubmit = async e => { e.preventDefault(); await post('/api/fuel', formData(e.target)).catch(fail); load(); };
+$('#svcForm').onsubmit = async e => { e.preventDefault(); await post('/api/service', formData(e.target)).catch(fail); load(); };
 $('#importLink').onclick = e => { e.preventDefault(); $('#importFile').click(); };
 $('#importFile').onchange = async e => {
   const file = e.target.files[0]; if (!file) return;
   try {
     const r = await post('/api/import', JSON.parse(await file.text()));
-    alert(`Dodano: tankowania ${r.added.fuel}, serwis ${r.added.service}.\nPominięte (już były): tankowania ${r.skipped.fuel}, serwis ${r.skipped.service}.`);
-  } catch (err) { alert('Import nie powiódł się: ' + err.message); }
+    alert(t('imported', { fuel: r.added.fuel, service: r.added.service, skippedFuel: r.skipped.fuel, skippedService: r.skipped.service }));
+  } catch (err) { alert(t('importFailed', { error: err.status === 422 || err instanceof SyntaxError ? t('notABackup') : err.message })); }
   e.target.value = ''; load();
 };
-window.del = async (kind, id) => { if (confirm('Usunąć wpis?')) { await api(`/api/${kind}/${id}`, {method:'DELETE'}); load(); } };
+window.del = async (table, id) => { if (confirm(t('confirmDelete'))) { await api(`/api/${table}/${id}`, {method:'DELETE'}).catch(fail); load(); } };
 
 function chart(series) {
   const svg = $('#chart');
-  if (series.length < 2) { svg.innerHTML = '<text x="10" y="70" fill="#8b97a7" font-size="13">Wykres pojawi się po 3 pełnych tankowaniach</text>'; return; }
+  if (series.length < 2) { svg.innerHTML = `<text x="10" y="70" fill="#8b97a7" font-size="13">${t('chartEmpty')}</text>`; return; }
   const ys = series.map(s => s.l100), min = Math.min(...ys) - .5, max = Math.max(...ys) + .5;
   const pts = series.map((s,i) => `${(i/(series.length-1))*580+10},${130-((s.l100-min)/(max-min))*120}`);
   svg.innerHTML = `<polyline fill="none" stroke="#3aa0ff" stroke-width="2" points="${pts.join(' ')}"/>` +
-    pts.map((p,i) => `<circle cx="${p.split(',')[0]}" cy="${p.split(',')[1]}" r="3" fill="#3aa0ff"><title>${series[i].date}: ${series[i].l100} l/100km</title></circle>`).join('');
+    pts.map((p,i) => `<circle cx="${p.split(',')[0]}" cy="${p.split(',')[1]}" r="3" fill="#3aa0ff"><title>${t('chartPoint', series[i])}</title></circle>`).join('');
 }
 
 async function load() {
   const [stats, fuel, svc, rem] = await Promise.all([api('/api/stats'), api('/api/fuel'), api('/api/service'), api('/api/reminders')]);
   $('#tiles').innerHTML = [
-    ['Przebieg', fmt(stats.odometer,0)+' km'], ['Średnie spalanie', fmt(stats.avg_l100,2)+' l/100'],
-    ['Ostatnie spalanie', fmt(stats.last_l100,2)+' l/100'], ['Paliwo łącznie', fmt(stats.total_fuel_cost,0)+' zł'],
-    ['Serwis łącznie', fmt(stats.total_service_cost,0)+' zł'], ['Koszt / km', fmt(stats.cost_per_km,2)+' zł'],
-  ].map(([l,v]) => `<div class="tile"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
-  const label = {ok:'ok', soon:'wkrótce', overdue:'po terminie', unknown:'brak danych'};
-  $('#rem').innerHTML = '<tr><th>Co</th><th>Ostatnio</th><th>Zostało</th><th></th></tr>' + rem.map(r =>
-    `<tr><td>${r.kind}</td><td>${r.last_date ? r.last_date+' ('+fmt(r.last_odometer,0)+' km)' : '—'}</td>
-     <td>${[r.km_left!=null?fmt(r.km_left,0)+' km':null, r.months_left!=null?r.months_left+' mies.':null].filter(Boolean).join(' / ')||'—'}</td>
-     <td><span class="pill ${r.status}">${label[r.status]}</span></td></tr>`).join('');
-  $('#kinds').innerHTML = rem.map(r => `<option value="${r.kind}">`).join('');
+    ['tileOdometer', t('km', { n: fmt(stats.odometer,0) })], ['tileAverage', t('l100', { n: fmt(stats.avg_l100,2) })],
+    ['tileLast', t('l100', { n: fmt(stats.last_l100,2) })], ['tileFuel', t('money', { n: fmt(stats.total_fuel_cost,0) })],
+    ['tileService', t('money', { n: fmt(stats.total_service_cost,0) })], ['tileCostPerKm', t('money', { n: fmt(stats.cost_per_km,2) })],
+  ].map(([l,v]) => `<div class="tile"><div class="v">${v}</div><div class="l">${t(l)}</div></div>`).join('');
+  const label = {ok:'statusOk', soon:'statusSoon', overdue:'statusOverdue', unknown:'statusUnknown'};
+  const head = (...keys) => '<tr>' + keys.map(k => `<th>${k && t(k)}</th>`).join('') + '</tr>';
+  const x = (table, id) => `<td><button class="x" aria-label="${t('delete')}" onclick="del('${table}',${id})">✕</button></td>`;
+  $('#rem').innerHTML = head('what', 'last', 'left', '') + rem.map(r =>
+    `<tr><td>${kind(r.kind)}</td><td>${r.last_date ? t('lastDone', { date: r.last_date, km: fmt(r.last_odometer,0) }) : '—'}</td>
+     <td>${[r.km_left!=null?t('kmLeft', { n: fmt(r.km_left,0) }):null, r.months_left!=null?t('monthsLeft', { n: r.months_left }):null].filter(Boolean).join(' / ')||'—'}</td>
+     <td><span class="pill ${r.status}">${t(label[r.status])}</span></td></tr>`).join('');
+  $('#kinds').innerHTML = rem.map(r => `<option value="${kind(r.kind)}">`).join('');
   chart(stats.series);
-  $('#fuelTable').innerHTML = '<tr><th>Data</th><th>Przebieg</th><th>Litry</th><th>Koszt</th><th>zł/l</th><th>Pełny</th><th></th></tr>' + fuel.map(f =>
-    `<tr><td>${f.date}</td><td>${fmt(f.odometer,0)}</td><td>${fmt(f.liters,2)}</td><td>${fmt(f.total_cost,2)}</td><td>${fmt(f.total_cost/f.liters,2)}</td><td>${f.full_tank?'✓':''}</td><td><button class="x" onclick="del('fuel',${f.id})">✕</button></td></tr>`).join('');
-  $('#svcTable').innerHTML = '<tr><th>Data</th><th>Przebieg</th><th>Rodzaj</th><th>Koszt</th><th>Notatka</th><th></th></tr>' + svc.map(s =>
-    `<tr><td>${s.date}</td><td>${fmt(s.odometer,0)}</td><td>${s.kind}</td><td>${fmt(s.cost,2)}</td><td>${s.note||''}</td><td><button class="x" onclick="del('service',${s.id})">✕</button></td></tr>`).join('');
+  $('#fuelTable').innerHTML = head('date', 'odometer', 'liters', 'cost', 'pricePerLiter', 'full', '') + fuel.map(f =>
+    `<tr><td>${f.date}</td><td>${fmt(f.odometer,0)}</td><td>${fmt(f.liters,2)}</td><td>${fmt(f.total_cost,2)}</td><td>${fmt(f.total_cost/f.liters,2)}</td><td>${f.full_tank?'✓':''}</td>${x('fuel', f.id)}</tr>`).join('');
+  $('#svcTable').innerHTML = head('date', 'odometer', 'kind', 'cost', 'note', '') + svc.map(s =>
+    `<tr><td>${s.date}</td><td>${fmt(s.odometer,0)}</td><td>${kind(s.kind)}</td><td>${fmt(s.cost,2)}</td><td>${s.note||''}</td>${x('service', s.id)}</tr>`).join('');
 }
+
+// Angielski CSV ma angielskie nagłówki, przecinki i kropkę dziesiętną; polski zostaje taki, jaki był.
+const csvHref = () => $('#csvLink').href = '/api/export/consumption.csv' + (I18N.lang === 'en' ? '?lang=en' : '');
+$('#lang').value = I18N.choice;
+$('#lang').onchange = e => I18N.set(e.target.value);
+I18N.onchange = () => { $('#lang').value = I18N.choice; csvHref(); load(); };
+I18N.apply(); csvHref();
 load();
 </script>
 </body>

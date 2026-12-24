@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fusion</title>
+<script src="/static/i18n.js"></script>
 <style>
   :root { --g: #3fe068; --dim: #25843f; --line: #14411f; --amber: #ffb000; --red: #ff4a4a; --u: min(1vw, 1.5vh); }
   * { box-sizing: border-box; margin: 0; }
@@ -30,36 +31,37 @@
 <script src="/static/splash.js"></script>
 <div class="screen" id="screen">
   <div class="main">
-    <div data-k="speed"><div class="lab">km/h</div><div class="val num">--</div></div>
-    <div data-k="rpm"><div class="lab">obr/min</div><div class="val num">----</div><div class="bar"><i></i></div></div>
+    <div data-k="speed"><div class="lab" data-t="dSpeed"></div><div class="val num">--</div></div>
+    <div data-k="rpm"><div class="lab" data-t="dRpm"></div><div class="val num">----</div><div class="bar"><i></i></div></div>
   </div>
 
   <div class="row">
-    <div data-k="fuel_l100"><div class="val">--</div><div class="lab">l/100 km</div></div>
-    <div data-k="fuel_lph"><div class="val">--</div><div class="lab">l/h</div></div>
-    <div data-k="fuel_level"><div class="val">--</div><div class="lab">paliwo %</div></div>
-    <div data-k="stft"><div class="val">--</div><div class="lab">STFT %</div></div>
-    <div data-k="ltft"><div class="val">--</div><div class="lab">LTFT %</div></div>
+    <div data-k="fuel_l100"><div class="val">--</div><div class="lab" data-t="dL100"></div></div>
+    <div data-k="fuel_lph"><div class="val">--</div><div class="lab" data-t="dLph"></div></div>
+    <div data-k="fuel_level"><div class="val">--</div><div class="lab" data-t="dFuel"></div></div>
+    <div data-k="stft"><div class="val">--</div><div class="lab" data-t="dStft"></div></div>
+    <div data-k="ltft"><div class="val">--</div><div class="lab" data-t="dLtft"></div></div>
   </div>
 
   <div class="row">
-    <div data-k="trip_km"><div class="val">--</div><div class="lab">trasa km</div></div>
-    <div data-k="trip_l"><div class="val">--</div><div class="lab">zużycie l</div></div>
-    <div data-k="trip_avg"><div class="val">--</div><div class="lab">śr. l/100</div></div>
-    <div data-k="trip_cost"><div class="val">--</div><div class="lab">koszt zł</div></div>
-    <div data-k="trip_min"><div class="val">--</div><div class="lab">czas min</div></div>
+    <div data-k="trip_km"><div class="val">--</div><div class="lab" data-t="dTripKm"></div></div>
+    <div data-k="trip_l"><div class="val">--</div><div class="lab" data-t="dTripL"></div></div>
+    <div data-k="trip_avg"><div class="val">--</div><div class="lab" data-t="dTripAvg"></div></div>
+    <div data-k="trip_cost"><div class="val">--</div><div class="lab" data-t="dTripCost"></div></div>
+    <div data-k="trip_min"><div class="val">--</div><div class="lab" data-t="dTripMin"></div></div>
   </div>
 
   <div class="row">
-    <div data-k="voltage"><div class="val">--</div><div class="lab">akum. V</div></div>
-    <div data-k="voltage_min"><div class="val">--</div><div class="lab">min V</div></div>
-    <div data-k="coolant"><div class="val">--</div><div class="lab">płyn °C</div></div>
-    <div data-k="load"><div class="val">--</div><div class="lab">obc. %</div></div>
-    <div data-k="throttle"><div class="val">--</div><div class="lab">przep. %</div></div>
+    <div data-k="voltage"><div class="val">--</div><div class="lab" data-t="dVoltage"></div></div>
+    <div data-k="voltage_min"><div class="val">--</div><div class="lab" data-t="dVoltageMin"></div></div>
+    <div data-k="coolant"><div class="val">--</div><div class="lab" data-t="dCoolant"></div></div>
+    <div data-k="load"><div class="val">--</div><div class="lab" data-t="dLoad"></div></div>
+    <div data-k="throttle"><div class="val">--</div><div class="lab" data-t="dThrottle"></div></div>
   </div>
 </div>
 
 <script>
+I18N.apply();
 // dec = miejsca po przecinku; level(v, d) zwraca 'warn' | 'bad' | ''
 const trim = v => Math.abs(v) > 20 ? 'bad' : Math.abs(v) > 10 ? 'warn' : '';
 const CFG = {

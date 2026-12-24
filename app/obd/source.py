@@ -14,6 +14,8 @@ import math
 import os
 import time
 
+from ..i18n import SourceError
+
 # petrol: stoichiometric AFR ~14.7, density ~745 g/l
 AFR = 14.7
 DENSITY = 745.0
@@ -82,14 +84,14 @@ class ObdSource:
         if self.conn is not None and self.conn.is_connected():
             return
         if time.time() - self._last_try < self.RETRY_S:
-            raise RuntimeError("Brak polaczenia z adapterem OBD (ponawiam)")
+            raise SourceError("obd_retrying")
         self._last_try = time.time()
         import obd  # lazy: the simulator needs no extra deps
 
         self.obd = obd
         self.conn = obd.OBD(self.port)
         if not self.conn.is_connected():
-            raise RuntimeError("Nie mozna polaczyc sie z adapterem OBD")
+            raise SourceError("obd_no_connection")
 
     def _val(self, cmd, unit=None):
         r = self.conn.query(cmd)

@@ -36,7 +36,8 @@ Zmienne: `FUSION_SOURCE=sim|obd`, `FUSION_OBD_PORT`, `FUSION_DB` (ścieżka bazy
 - **Spalanie chwilowe z MAF** (`app/obd/source.py::lph_from_maf`), więc przy hamowaniu silnikiem jest zawyżone.
 - **Koszt na km** liczony tylko dla okresu objętego tankowaniami (pierwsze tankowanie pomijane, serwis spoza zakresu
   się nie wlicza).
-- UI i komunikaty po polsku. Dane w README i na zrzutach ekranu są fikcyjne.
+- UI i komunikaty po polsku i angielsku: teksty stron w `app/static/i18n.js`, serwera w `app/i18n.py`, a brak tekstu w jednym
+  języku wykrywa `tests/test_i18n.py`. Nazwy przypomnień w bazie zostają polskie, tłumaczy się je na ekranie. Dane w README i na zrzutach ekranu są fikcyjne.
 
 ## Stan i znane luki
 

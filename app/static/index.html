@@ -32,9 +32,12 @@
   svg { width:100%; height:140px; }
   .tabs { display:flex; gap:8px; }
   .tabs button { background:#262e39; color:var(--fg); } .tabs button.on { background:var(--acc); color:#001; }
+  footer { display:flex; justify-content:center; align-items:center; gap:8px; padding:4px 20px 24px; color:var(--mut); font:12px ui-monospace,monospace; }
+  footer svg { width:24px; height:18px; }
 </style>
 </head>
 <body>
+<script src="/static/splash.js"></script>
 <header><h1>🚗 Fusion Garage <span style="color:var(--mut);font-weight:400">· Ford Fusion 1.25 (2008)</span></h1><span>
   <a href="/api/export/consumption.csv" download>CSV spalania</a> ·
   <a href="/api/export" download>Eksport</a> ·
@@ -73,6 +76,7 @@
     </div>
   </section>
 </main>
+<footer><svg aria-hidden="true"><use href="/static/studio.svg#mark"/></svg>NullPointer Studio</footer>
 <script>
 const $ = s => document.querySelector(s);
 const api = async (url, opts) => { const r = await fetch(url, opts); if (!r.ok) throw new Error(await r.text()); return r.json(); };
